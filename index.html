@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iron Temple Gym Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #FF6B35;
+            --primary-light: #FF8E53;
+            --primary-dark: #E55A2B;
+            --secondary: #004E89;
+            --secondary-light: #1A6BA6;
+            --secondary-dark: #003A63;
+            --accent: #00C49A;
+            --accent-light: #2CD9B0;
+            --dark: #1A1D2B;
+            --dark-light: #2A2F45;
+            --light: #F8F9FA;
+            --gray: #8A94A6;
+            --success: #4CAF50;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--secondary-dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            grid-template-rows: auto 1fr auto auto;
+            grid-template-areas: 
+                "header header"
+                "sidebar chat"
+                "sidebar input"
+                "footer footer";
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(26, 29, 43, 0.7);
+        }
+        
+        /* Header Styles */
+        header {
+            grid-area: header;
+            text-align: center;
+            padding: 25px 0;
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            position: relative;
+            font-weight: 300;
+        }
+        
+        /* Footer Styles */
+        footer {
+            grid-area: footer;
+            text-align: center;
+            padding: 15px 0;
+            background: linear-gradient(90deg, var(--secondary-dark) 0%, var(--dark) 100%);
+            color: var(--gray);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--dark-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .creator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .creator:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .creator i {
+            color: var(--accent);
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            grid-area: sidebar;
+            background: linear-gradient(145deg, var(--dark-light) 0%, var(--secondary-dark) 100%);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+        }
+        
+        .workout-category {
+            margin-bottom: 25px;
+        }
+        
+        .workout-category h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .workout-category h3::before {
+            content: '🏋️';
+        }
+        
+        .workout-plan {
+            background: linear-gradient(135deg, var(--dark-light) 0%, var(--secondary) 100%);
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .workout-plan:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .workout-plan h4 {
+            color: var(--accent-light);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .workout-plan p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        /* Chat Container Styles */
+        .chat-container {
+            grid-area: chat;
+            background: linear-gradient(145deg, var(--dark-light) 0%, var(--secondary) 100%);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-header {
+            padding: 18px 25px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-bottom: 2px solid var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chat-header::before {
+            content: '💪';
+            font-size: 1.5rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="rgba(26,29,43,0.3)"/></svg>');
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            line-height: 1.5;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-bottom-right-radius: 5px;
+            color: white;
+        }
+        
+        .user-message::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: -8px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--primary);
+            transform: rotate(45deg);
+        }
+        
+        .assistant-message {
+            align-self: flex-start;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+            border-bottom-left-radius: 5px;
+            color: white;
+        }
+        
+        .assistant-message::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--secondary);
+            transform: rotate(-45deg);
+        }
+        
+        .assistant-message h3, .assistant-message h4 {
+            margin: 12px 0 8px 0;
+            color: var(--accent-light);
+        }
+        
+        .assistant-message ul, .assistant-message ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .assistant-message li {
+            margin-bottom: 6px;
+            position: relative;
+        }
+        
+        .assistant-message li::before {
+            content: '•';
+            color: var(--accent);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        /* Input Area Styles */
+        .input-area {
+            grid-area: input;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .suggestion-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .suggestion-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+            padding: 12px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .suggestion-card:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, var(--secondary-light) 0%, var(--accent) 100%);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-radius: 12px;
+            background: var(--dark);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            background: var(--dark-light);
+            color: white;
+            font-size: 1rem;
+            box-shadow: inset 3px 3px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-input input:focus {
+            outline: 2px solid var(--accent);
+            background: var(--dark);
+        }
+        
+        .chat-input input::placeholder {
+            color: var(--gray);
+        }
+        
+        .chat-input button {
+            margin-left: 15px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            color: var(--dark);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 196, 154, 0.3);
+        }
+        
+        .chat-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 196, 154, 0.4);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            color: var(--gray);
+            background: var(--dark);
+            border-radius: 12px;
+        }
+        
+        .loading-dots {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 20px;
+        }
+        
+        .loading-dots div {
+            position: absolute;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+            box-shadow: 0 0 10px var(--accent);
+        }
+        
+        .loading-dots div:nth-child(1) {
+            left: 8px;
+            animation: loading-dots1 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(2) {
+            left: 8px;
+            animation: loading-dots2 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(3) {
+            left: 32px;
+            animation: loading-dots2 0.6s infinite;
+        }
+        
+        .loading-dots div:nth-child(4) {
+            left: 56px;
+            animation: loading-dots3 0.6s infinite;
+        }
+        
+        @keyframes loading-dots1 {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes loading-dots2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(24px, 0); }
+        }
+        
+        @keyframes loading-dots3 {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark-light);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary), var(--accent));
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(var(--primary-light), var(--accent-light));
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr auto auto;
+                grid-template-areas: 
+                    "header"
+                    "sidebar"
+                    "chat"
+                    "input"
+                    "footer";
+                height: auto;
+                min-height: 95vh;
+            }
+            
+            .sidebar {
+                max-height: 300px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Alpha Lingu Gym Assistant</h1>
+            <p class="tagline">Your personal AI fitness trainer for workout plans, nutrition advice, and fitness guidance</p>
+        </header>
+        
+        <div class="sidebar">
+            <div class="workout-category">
+                <h3>Quick Workout Plans</h3>
+                <div class="workout-plan" onclick="sendMessage('Create a beginner full-body workout plan')">
+                    <h4><i class="fas fa-dumbbell"></i> Beginner Full-Body</h4>
+                    <p>Perfect for those new to strength training</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('I need a fat loss workout plan')">
+                    <h4><i class="fas fa-fire"></i> Fat Loss Program</h4>
+                    <p>High-intensity workouts to burn calories</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('Create a muscle building workout plan')">
+                    <h4><i class="fas fa-weight-hanging"></i> Muscle Building</h4>
+                    <p>Focus on hypertrophy and strength gains</p>
+                </div>
+            </div>
+            
+            <div class="workout-category">
+                <h3>Nutrition Guidance</h3>
+                <div class="workout-plan" onclick="sendMessage('What should I eat before and after workouts?')">
+                    <h4><i class="fas fa-apple-alt"></i> Pre/Post Workout Meals</h4>
+                    <p>Optimize your nutrition timing</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('Create a meal plan for muscle gain')">
+                    <h4><i class="fas fa-utensils"></i> Muscle Gain Diet</h4>
+                    <p>Calorie surplus with proper macros</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('Help me with a weight loss meal plan')">
+                    <h4><i class="fas fa-carrot"></i> Weight Loss Diet</h4>
+                    <p>Calorie deficit with nutrient-dense foods</p>
+                </div>
+            </div>
+            
+            <div class="workout-category">
+                <h3>Exercise Techniques</h3>
+                <div class="workout-plan" onclick="sendMessage('Show me proper squat form')">
+                    <h4><i class="fas fa-running"></i> Squat Form</h4>
+                    <p>Master the king of exercises</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('How to bench press safely')">
+                    <h4><i class="fas fa-dumbbell"></i> Bench Press</h4>
+                    <p>Proper technique for chest development</p>
+                </div>
+                <div class="workout-plan" onclick="sendMessage('Deadlift form tips')">
+                    <h4><i class="fas fa-weight-hanging"></i> Deadlift</h4>
+                    <p>Build full-body strength safely</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>Chat with Your Gym Assistant</h2>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="message assistant-message">
+                    <p>Welcome to Iron Temple Gym! I'm your AI fitness assistant. How can I help you with your fitness journey today?</p>
+                    <p>You can ask me about:</p>
+                    <ul>
+                        <li>Workout plans and exercise techniques</li>
+                        <li>Nutrition and meal planning</li>
+                        <li>Fitness goal setting</li>
+                        <li>Recovery and injury prevention</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="suggestion-cards">
+                <div class="suggestion-card" onclick="sendMessage('Create a 3-day workout split for beginners')">
+                    <i class="fas fa-dumbbell"></i> Beginner Workout
+                </div>
+                <div class="suggestion-card" onclick="sendMessage('What are the best exercises for building chest muscles?')">
+                    <i class="fas fa-heartbeat"></i> Chest Exercises
+                </div>
+                <div class="suggestion-card" onclick="sendMessage('How much protein should I eat daily?')">
+                    <i class="fas fa-egg"></i> Protein Intake
+                </div>
+                <div class="suggestion-card" onclick="sendMessage('Help me create a weight loss plan')">
+                    <i class="fas fa-weight"></i> Weight Loss Plan
+                </div>
+            </div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="loading-dots">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+                <p>Your gym assistant is thinking...</p>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" id="userInput" placeholder="Ask about workouts, nutrition, or fitness goals..." onkeypress="handleKeyPress(event)">
+                <button onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i> Send
+                </button>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="creator">
+                <i class="fas fa-code"></i>
+                <span>Created by Lingesh</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const GROQ_API_KEY = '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';
+        const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+        
+        // Store conversation history
+        let conversationHistory = [
+            {
+                role: 'system',
+                content: `You are a professional fitness trainer with Lingu . Help users with workout plans, exercise advice, nutrition guidance, and fitness goals. 
+
+IMPORTANT FORMATTING INSTRUCTIONS:
+- ALWAYS respond with clear, organized points using bullet points or numbered lists
+- Use headings to separate different sections of your response
+- Keep responses concise and practical
+- Always be encouraging and supportive
+- If asked about something unrelated to fitness, politely redirect to fitness topics
+
+EXAMPLE RESPONSE FORMAT:
+Great question! Here's a plan to help you achieve your goal:
+
+**Key Steps:**
+• Step 1: Description of step one
+• Step 2: Description of step two
+• Step 3: Description of step three
+
+**Additional Tips:**
+• Tip 1: Helpful advice
+• Tip 2: More helpful advice
+
+Let me know if you need more details on any of these points!`
+            }
+        ];
+        
+        // DOM elements
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        
+        // Function to send message
+        async function sendMessage(predefinedMessage = null) {
+            const message = predefinedMessage || userInput.value.trim();
+            
+            if (!message) return;
+            
+            // Clear input if it's a user-typed message
+            if (!predefinedMessage) {
+                userInput.value = '';
+            }
+            
+            // Add user message to chat
+            addMessageToChat('user', message);
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            
+            // Add user message to conversation history
+            conversationHistory.push({ role: 'user', content: message });
+            
+            try {
+                // Call Groq API
+                const response = await fetch(GROQ_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${GROQ_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        messages: conversationHistory,
+                        model: 'llama-3.1-8b-instant',
+                        temperature: 0.7,
+                        max_tokens: 1024,
+                        stream: false
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const assistantMessage = data.choices[0].message.content;
+                
+                // Add assistant message to conversation history
+                conversationHistory.push({ role: 'assistant', content: assistantMessage });
+                
+                // Add assistant message to chat
+                addMessageToChat('assistant', assistantMessage);
+                
+            } catch (error) {
+                console.error('Error calling Groq API:', error);
+                addMessageToChat('assistant', 'I apologize, but I encountered an error. Please try again in a moment.');
+            } finally {
+                // Hide loading indicator
+                loadingIndicator.style.display = 'none';
+                
+                // Scroll to bottom of chat
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Function to add message to chat
+        function addMessageToChat(sender, message) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            
+            if (sender === 'user') {
+                messageElement.classList.add('user-message');
+                messageElement.textContent = message;
+            } else {
+                messageElement.classList.add('assistant-message');
+                messageElement.innerHTML = formatMessage(message);
+            }
+            
+            chatMessages.appendChild(messageElement);
+            
+            // Scroll to bottom of chat
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // Function to format assistant message with proper styling
+        function formatMessage(message) {
+            // Convert markdown-style formatting to HTML
+            let formattedMessage = message
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^### (.*$)/gim, '<h4>$1</h4>')
+                .replace(/^## (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^# (.*$)/gim, '<h2>$1</h2>')
+                .replace(/\n/g, '<br>');
+            
+            // Convert bullet points to HTML lists
+            formattedMessage = formattedMessage.replace(/(•|\d+\.) (.*?)(?=<br>|$)/g, '<li>$2</li>');
+            formattedMessage = formattedMessage.replace(/(<li>.*<\/li>)(?=<br><li>|$)/g, '<ul>$1</ul>');
+            
+            return formattedMessage;
+        }
+        
+        // Function to handle Enter key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Initialize with a welcome message
+        window.onload = function() {
+            // Auto-scroll to bottom of chat
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+    </script>
+</body>
+</html>
